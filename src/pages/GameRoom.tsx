@@ -305,8 +305,8 @@ export const GameRoom: React.FC = () => {
              // Or restart game. simpler: restart.
              // await startGame(); return;
              // Let's force P1
-             winnerId = room.players.find(p => p.seat_index === 0)?.id;
-             maxScore = 1;
+             await startGame();
+             return;
          }
          
          landlord = winnerId;

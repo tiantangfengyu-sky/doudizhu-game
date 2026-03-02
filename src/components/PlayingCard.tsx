@@ -224,7 +224,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     >
       <div 
         style={innerStyle}
-        className="bg-white border border-gray-300 rounded-[6px] shadow-sm relative overflow-hidden hover:brightness-95"
+        className={cn(
+          "bg-white border rounded-[6px] relative overflow-hidden hover:brightness-95",
+          isSelected ? "border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.8)]" : "border-gray-300 shadow-sm"
+        )}
       >
           {/* Top Left Corner */}
           <div className="absolute top-0.5 left-0.5 flex flex-col items-center w-5">
