@@ -15,12 +15,25 @@ export const GameRoom: React.FC = () => {
   const [msg, setMsg] = useState('');
   const [isLandscape, setIsLandscape] = useState(false);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [windowHeight, setWindowHeight] = useState(window.innerHeight);
 
   // Check orientation on mount and resize
   useEffect(() => {
     const checkOrientation = () => {
-        setIsLandscape(window.innerWidth > window.innerHeight);
-        setWindowWidth(window.innerWidth);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // Only update isLandscape on initial load or if purely reactive behavior is desired.
+        // But here isLandscape is also toggled manually.
+        // Logic: If user hasn't toggled manually, follow device? 
+        // For now, let's keep existing logic: auto-detect on resize sets the "default" mode.
+        // If we want to persist manual toggle, we need more state.
+        // But simpler: just update vars.
+        setWindowWidth(w);
+        setWindowHeight(h);
+        // Note: We might NOT want to overwrite isLandscape if user toggled it?
+        // But previous code did overwrite it. Let's stick to previous behavior for now
+        // but fix the render logic.
+        setIsLandscape(w > h);
     };
     window.addEventListener('resize', checkOrientation);
     checkOrientation();
@@ -571,10 +584,14 @@ export const GameRoom: React.FC = () => {
   if (loading) return <div className="text-white text-center mt-20">加载中...</div>;
   if (!room) return <div className="text-white text-center mt-20">{msg}</div>;
 
+  const isPhysicalLandscape = windowWidth > windowHeight;
+  // Only rotate if device is vertical AND we want landscape mode (isLandscape=true)
+  const shouldForceRotate = !isPhysicalLandscape && isLandscape;
+
   return (
     <div className={cn(
         "bg-green-800 flex flex-col overflow-hidden relative transition-all duration-300", 
-        isLandscape ? "force-landscape" : "h-screen w-screen"
+        shouldForceRotate ? "force-landscape" : "h-screen w-screen"
     )}>
         {/* Header */}
         <div className="h-10 bg-green-900 text-white flex justify-between items-center px-4 shrink-0 text-xs sm:text-base z-50">
