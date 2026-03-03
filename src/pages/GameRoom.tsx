@@ -617,14 +617,14 @@ export const GameRoom: React.FC = () => {
                     "transition-all duration-300 flex gap-1 justify-center shrink-0",
                     isLargeScreen 
                         ? "mt-4 scale-100" 
-                        : (isLandscape ? "mt-1 scale-[0.6]" : "mt-4 scale-[0.65]")
+                        : (isLandscape ? "mt-1 scale-[0.6]" : "mt-8 scale-110")
                 )}>
                     {room.status !== 'waiting' && room.game_state.dipai?.map((c: Card, i: number) => (
                         <PlayingCard 
                             key={i} 
                             card={room.status === 'bidding' ? undefined : c} 
                             isBack={room.status === 'bidding'} 
-                            scale={isLargeScreen ? 0.8 : 0.5} 
+                            scale={isLargeScreen ? 0.8 : (isLandscape ? 0.5 : 0.55)} 
                         />
                     ))}
                 </div>
@@ -708,32 +708,32 @@ export const GameRoom: React.FC = () => {
                 
                 {room.status === 'finished' && (
                      <div className={cn(
-                         "absolute left-1/2 -translate-x-1/2 bg-black/90 text-white rounded-xl text-center z-50 min-w-[280px] shadow-2xl border border-gray-600 animate-in fade-in zoom-in duration-300 flex flex-col",
+                         "absolute left-1/2 -translate-x-1/2 bg-black/90 text-white rounded-xl text-center z-50 shadow-2xl border border-gray-600 animate-in fade-in zoom-in duration-300 flex flex-col",
                          isLandscape 
-                            ? "top-1/2 -translate-y-1/2 p-4 max-h-[90vh] w-[400px]" 
-                            : "bottom-20 p-6 max-h-[70vh]"
+                            ? "top-1/2 -translate-y-1/2 p-2 max-h-[85vh] w-[480px] max-w-[90vw]" 
+                            : "bottom-20 p-6 min-w-[280px] max-h-[70vh]"
                      )}>
-                         <div className="text-3xl font-bold text-yellow-400 mb-2 drop-shadow-md shrink-0">
+                         <div className={cn("font-bold text-yellow-400 mb-2 drop-shadow-md shrink-0", isLandscape ? "text-xl" : "text-3xl")}>
                              {room.game_state.winner_id === player?.id ? '🎉 胜利 🎉' : '💔 失败 💔'}
                          </div>
                          
                          {/* Scrollable Content Area */}
-                         <div className="flex-1 overflow-y-auto custom-scrollbar text-left mb-4 px-2">
+                         <div className="flex-1 overflow-y-auto custom-scrollbar text-left mb-2 px-2">
                              {/* Round Details */}
-                             <div className="mb-4">
-                                 <div className="text-gray-400 mb-2 text-xs flex justify-between border-b border-gray-700 pb-1 sticky top-0 bg-black/90">
+                             <div className="mb-2">
+                                 <div className="text-gray-400 mb-1 text-xs flex justify-between border-b border-gray-700 pb-1 sticky top-0 bg-black/90 z-10">
                                      <span>玩家</span>
                                      <span>本局(倍数:{room.game_state.multiplier})</span>
                                  </div>
                                  {room.players.map((p: any) => {
                                      const delta = (room.game_state.score_deltas || {})[p.id];
                                      return (
-                                         <div key={p.id} className="flex justify-between mb-2 text-sm items-center">
-                                             <span className="flex items-center gap-1">
-                                                 {p.id === room.game_state.landlord_id && <span className="text-xs bg-yellow-600 px-1 rounded text-white">地</span>}
-                                                 <span className="truncate max-w-[100px]">{p.nickname}</span>
+                                         <div key={p.id} className="flex justify-between mb-1 text-sm items-center">
+                                             <span className="flex items-center gap-1 min-w-0 flex-1">
+                                                 {p.id === room.game_state.landlord_id && <span className="text-[10px] bg-yellow-600 px-1 rounded text-white shrink-0">地</span>}
+                                                 <span className="truncate max-w-[120px]">{p.nickname}</span>
                                              </span>
-                                             <span className={cn("font-mono font-bold", delta > 0 ? 'text-green-400' : 'text-red-400')}>
+                                             <span className={cn("font-mono font-bold shrink-0 ml-2", delta > 0 ? 'text-green-400' : 'text-red-400')}>
                                                  {delta > 0 ? '+' : ''}{delta}
                                              </span>
                                          </div>
@@ -743,13 +743,13 @@ export const GameRoom: React.FC = () => {
 
                              {/* Total Score */}
                              <div className="pt-2 border-t border-gray-700">
-                                 <div className="text-gray-400 mb-2 text-xs flex justify-between sticky top-0 bg-black/90">
+                                 <div className="text-gray-400 mb-1 text-xs flex justify-between sticky top-0 bg-black/90 z-10">
                                      <span>总榜</span>
                                      <span>积分</span>
                                  </div>
                                  {room.players.map((p: any) => (
                                      <div key={p.id} className="flex justify-between mb-1 text-xs">
-                                         <span className="truncate max-w-[100px]">{p.nickname}</span>
+                                         <span className="truncate max-w-[120px]">{p.nickname}</span>
                                          <span className="font-mono text-gray-300">{p.score}</span>
                                      </div>
                                  ))}
@@ -759,12 +759,12 @@ export const GameRoom: React.FC = () => {
                          {/* Footer Buttons */}
                          <div className="shrink-0 pt-2 border-t border-gray-700">
                              {isHost ? (
-                                 <button onClick={handleRestart} className="bg-blue-600 hover:bg-blue-500 text-white w-full py-3 rounded-lg font-bold text-sm shadow-lg transition-colors">
+                                 <button onClick={handleRestart} className={cn("bg-blue-600 hover:bg-blue-500 text-white w-full rounded-lg font-bold shadow-lg transition-colors", isLandscape ? "py-2 text-xs" : "py-3 text-sm")}>
                                      开始下一局
                                  </button>
                              ) : (
                                  <button onClick={handleReady} disabled={isReady} 
-                                    className="bg-green-600 hover:bg-green-500 text-white w-full py-3 rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed text-sm shadow-lg transition-colors">
+                                    className={cn("bg-green-600 hover:bg-green-500 text-white w-full rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed shadow-lg transition-colors", isLandscape ? "py-2 text-xs" : "py-3 text-sm")}>
                                      {isReady ? '等待房主开始...' : '准备下一局'}
                                  </button>
                              )}
