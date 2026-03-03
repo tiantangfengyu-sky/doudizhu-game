@@ -585,6 +585,7 @@ export const GameRoom: React.FC = () => {
   if (!room) return <div className="text-white text-center mt-20">{msg}</div>;
 
   const isPhysicalLandscape = windowWidth > windowHeight;
+  const isLargeScreen = windowWidth >= 1024;
   // Only rotate if device is vertical AND we want landscape mode (isLandscape=true)
   const shouldForceRotate = !isPhysicalLandscape && isLandscape;
 
@@ -614,14 +615,16 @@ export const GameRoom: React.FC = () => {
                 {/* Dipai */}
                 <div className={cn(
                     "transition-all duration-300 flex gap-1 justify-center shrink-0",
-                    isLandscape ? "mt-1 scale-[0.6]" : "mt-4 scale-[0.65]"
+                    isLargeScreen 
+                        ? "mt-4 scale-100" 
+                        : (isLandscape ? "mt-1 scale-[0.6]" : "mt-4 scale-[0.65]")
                 )}>
                     {room.status !== 'waiting' && room.game_state.dipai?.map((c: Card, i: number) => (
                         <PlayingCard 
                             key={i} 
                             card={room.status === 'bidding' ? undefined : c} 
                             isBack={room.status === 'bidding'} 
-                            scale={0.5} 
+                            scale={isLargeScreen ? 0.8 : 0.5} 
                         />
                     ))}
                 </div>
