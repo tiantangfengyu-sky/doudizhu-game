@@ -1,6 +1,4 @@
 
-import React from 'react';
-
 export const SuitIcon = ({ suit, className }: { suit: string; className?: string }) => {
   const color = ['hearts', 'diamonds', 'joker'].includes(suit) 
     ? (suit === 'joker' ? '#d32f2f' : '#d32f2f') 

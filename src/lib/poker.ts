@@ -203,13 +203,6 @@ export const analyzeHand = (cards: Card[]): HandAnalysis => {
         
         // Plane + Wings (Pairs)
         if (len === chain.length * 5) {
-            // Validate wings are pairs
-            // Remaining cards must be pairs
-            // This is complex. For now, assume if length matches, it's likely valid if UI forces it.
-            // But strict check:
-            const tripleCardsCount = chain.length * 3;
-            // The remaining cards must form pairs.
-            // Simplification: In a game with auto-check, we might just check length for MVP.
             return { type: HandType.PLANE_WING, primaryRank: chain[0], length: len };
         }
     }

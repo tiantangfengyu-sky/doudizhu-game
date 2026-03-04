@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../db/supabase';
 import { useStore } from '../store/useStore';
-import { cn } from '../lib/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 export const Lobby: React.FC = () => {

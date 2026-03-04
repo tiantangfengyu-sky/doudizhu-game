@@ -23,9 +23,7 @@ const RankPips: React.FC<{ rank: number; suit: string }> = ({ rank, suit }) => {
     const colR = 75;
     
     const row1 = 15;
-    const row2 = 30;
     const row3 = 50;
-    const row4 = 70;
     const row5 = 85;
 
     switch (count) {

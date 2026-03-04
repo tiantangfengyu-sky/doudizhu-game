@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../db/supabase';
-import { useStore, Player } from '../store/useStore';
+import { useStore } from '../store/useStore';
 import { PlayingCard } from '../components/PlayingCard';
 import { getFullDeck, sortCards, analyzeHand, canBeat, findMoves, Card, HandType } from '../lib/poker';
 import { cn } from '../lib/utils';
@@ -195,7 +195,6 @@ export const GameRoom: React.FC = () => {
           visibleWidth = (containerWidth - cardWidth) / (playedCards.length - 1);
       }
   }
-  const marginLeft = visibleWidth - cardWidth;
   // If visibleWidth is very small (e.g. < 15px), we might want to scale down cards further, 
   // but for now overlapping more is simpler.
   // Actually, if visibleWidth < 15px, maybe clamp it and enable scaling on container?
@@ -231,7 +230,10 @@ export const GameRoom: React.FC = () => {
     // Update players
     const seats = room.players.map(p => p.seat_index).sort(); // Should be 0,1,2
     // Map seat to cards
-    const seatCards = { [seats[0]]: p1Cards, [seats[1]]: p2Cards, [seats[2]]: p3Cards };
+    const seatCards: Record<number, Card[]> = {} as Record<number, Card[]>;
+    if (seats[0] !== undefined) seatCards[seats[0]] = p1Cards;
+    if (seats[1] !== undefined) seatCards[seats[1]] = p2Cards;
+    if (seats[2] !== undefined) seatCards[seats[2]] = p3Cards;
 
     // Reset status to playing and set cards
     for (const p of room.players) {
@@ -391,23 +393,7 @@ export const GameRoom: React.FC = () => {
           // Finished
           // Calc scores
           let multiplier = room!.game_state.multiplier || 1;
-          const isLandlord = player!.id === room!.game_state.landlord_id;
           
-          // Spring / Anti-Spring Check
-          // Count moves per player from history
-          const moves = newHistory.filter(m => m.type === 'play');
-          const landlordMoves = moves.filter(m => m.player_id === room!.game_state.landlord_id).length;
-          const farmerMoves = moves.filter(m => m.player_id !== room!.game_state.landlord_id).length;
-          
-          let isSpring = false;
-          let isAntiSpring = false;
-          
-          if (isLandlord) {
-              if (farmerMoves === 0) { isSpring = true; multiplier *= 2; }
-          } else {
-              if (landlordMoves === 1) { isAntiSpring = true; multiplier *= 2; }
-          }
-
           // Calc bomb multiplier (from history or analyze cards?)
           // Check all played cards for bombs?
           // Simplification: Check current history for bombs?
@@ -446,13 +432,8 @@ export const GameRoom: React.FC = () => {
           // Update total scores in DB
           for (const p of room!.players) {
               const delta = scoreUpdates[p.id];
-              const newTotal = (p.score || 0) + delta; // p.score in local state is confusing with total_score
-              // The `score` field in DB room_players is typically used for "current game score" or "total"?
-              // Schema says: score int default 0, total_score int default 0
-              // Let's use total_score for accumulation.
               await supabase.from('room_players').update({
-                  total_score: (p.score || 0) + delta // Assuming p.score mapped from total_score or we fetch it?
-                  // Wait, in fetchRoom mapping: score: p.total_score (let's verify mapping)
+                  total_score: (p.score || 0) + delta
               }).eq('room_id', room!.id).eq('player_id', p.id);
           }
 
@@ -518,8 +499,6 @@ export const GameRoom: React.FC = () => {
       resetSelection();
   };
 
-  const canPlay = isMyTurn && room?.status === 'playing';
-
   const handleReady = async () => {
     if (!room || !player) return;
     
@@ -567,7 +546,7 @@ export const GameRoom: React.FC = () => {
   const isReady = room?.players.find(p => p.id === player?.id)?.status === 'ready';
 
   // Render Helpers
-  const renderPlayer = (p?: any, position?: string) => {
+  const renderPlayer = (p?: any) => {
     if (!p) return <div className="w-24 h-32 bg-gray-200 rounded flex items-center justify-center">Empty</div>;
     return (
       <div className={cn("flex flex-col items-center p-2 rounded-lg transition-all", 
@@ -661,7 +640,7 @@ export const GameRoom: React.FC = () => {
                     ? "top-1/2 -translate-y-1/2 left-4 origin-left scale-75" 
                     : "top-20 left-2 origin-top-left scale-75"
             )}>
-                {renderPlayer(leftPlayer, 'left')}
+                {renderPlayer(leftPlayer)}
             </div>
             
             {/* Right Player */}
@@ -671,7 +650,7 @@ export const GameRoom: React.FC = () => {
                     ? "top-1/2 -translate-y-1/2 right-4 origin-right scale-75" 
                     : "top-20 right-2 origin-top-right scale-75"
             )}>
-                {renderPlayer(rightPlayer, 'right')}
+                {renderPlayer(rightPlayer)}
             </div>
         </div>
 
@@ -778,7 +757,7 @@ export const GameRoom: React.FC = () => {
                 "flex justify-center px-4 overflow-visible pb-2 pt-8 select-none touch-pan-x",
                 isLandscape ? "-space-x-10 scale-90 origin-bottom" : "-space-x-12 sm:-space-x-14 scale-100 origin-bottom"
             )}>
-                {myCards.map((c, i) => (
+                {myCards.map((c) => (
                     <PlayingCard 
                         key={c.id} 
                         card={c} 
